@@ -24,7 +24,10 @@ function theme() {
   }
 }
 
-/** A Chart.js canvas that is created the first time it scrolls into view and rebuilt when `config` changes. */
+/**
+ * A Chart.js canvas. It is drawn straight away (so it can never be left blank), and its grow-in animation
+ * replays the first time it scrolls into view. Rebuilt when `config` changes.
+ */
 export function ChartJs({ config, height = 300, label }: { config: ChartConfiguration; height?: number; label: string }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const chart = useRef<Chart | null>(null)
@@ -34,23 +37,20 @@ export function ChartJs({ config, height = 300, label }: { config: ChartConfigur
     theme()
     const el = canvas.current
     if (!el) return
-    const build = () => {
-      chart.current?.destroy()
-      chart.current = new Chart(el, { ...config, options: { maintainAspectRatio: false, ...config.options } })
-    }
-    if (seen.current) {
-      build()
-      return
-    }
+    chart.current?.destroy()
+    chart.current = new Chart(el, { ...config, options: { maintainAspectRatio: false, ...config.options } })
+    if (seen.current) return
     const io = new IntersectionObserver(
       (es) => {
-        if (es.some((e) => e.isIntersecting)) {
+        if (es.some((e) => e.isIntersecting) && chart.current) {
           seen.current = true
-          build()
+          // replay the entrance now that it is visible
+          chart.current.reset()
+          chart.current.update()
           io.disconnect()
         }
       },
-      { threshold: 0.2 },
+      { threshold: 0.15 },
     )
     io.observe(el)
     return () => io.disconnect()

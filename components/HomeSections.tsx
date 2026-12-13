@@ -278,22 +278,34 @@ const VIEWS = [
 ]
 
 export function ViewsGallery() {
-  const [vertical, setVertical] = useState(false)
+  const [phone, setPhone] = useState(false)
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 760px)')
-    const sync = () => setVertical(mq.matches)
+    const sync = () => setPhone(mq.matches)
     sync()
     mq.addEventListener('change', sync)
     return () => mq.removeEventListener('change', sync)
   }, [])
+  // On phones an accordion has no room to open, so the three views stack as plain image cards.
+  if (phone)
+    return (
+      <div className="ct-views-stack">
+        {VIEWS.map((v) => (
+          <Link key={v.link} href={v.link} className="ct-view-card">
+            <img src={v.image} alt={v.alt} />
+            <span>{v.label}</span>
+          </Link>
+        ))}
+      </div>
+    )
   return (
     <AnimatedContent distance={50} duration={0.9} scale={0.97} blur={8}>
       <AccordionGallery
         className="ct-views"
         items={VIEWS}
         defaultIndex={0}
-        orientation={vertical ? 'vertical' : 'horizontal'}
-        height={vertical ? 340 : 480}
+        orientation="horizontal"
+        height={480}
         radius={26}
         gap={14}
         expandRatio={0.62}

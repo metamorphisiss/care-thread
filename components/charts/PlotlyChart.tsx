@@ -51,19 +51,22 @@ export function PlotlyChart({
       gd.removeAllListeners?.('plotly_click')
       gd.on('plotly_click', (ev) => clickRef.current?.(ev.points[0]?.customdata))
     }
-    const io = new IntersectionObserver(
-      (es) => {
-        if (es.some((e) => e.isIntersecting)) {
-          io.disconnect()
-          void draw()
-        }
-      },
-      { threshold: 0.15 },
-    )
+    // Plotly is heavy, so it loads as the chart nears the screen; a fallback timer draws it anyway
+    // so a missed observer event can never leave the chart blank.
+    let drawn = false
+    const go = () => {
+      if (drawn) return
+      drawn = true
+      io.disconnect()
+      void draw()
+    }
+    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && go(), { rootMargin: '300px 0px', threshold: 0 })
     io.observe(node)
+    const fallback = window.setTimeout(go, 2500)
     return () => {
       cancelled = true
       io.disconnect()
+      window.clearTimeout(fallback)
     }
   }, [data, layout, height])
 

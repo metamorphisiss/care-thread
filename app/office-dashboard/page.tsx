@@ -82,8 +82,29 @@ export default function ResearcherPortal() {
       setTab(t ? t.label : "Overview");
     };
     sync();
+    // Next.js links change the hash with pushState, which fires no hashchange event, so tab links
+    // on this page are handled here: set the hash ourselves and switch the tab.
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest("a");
+      if (!a || !a.hash) return;
+      const url = new URL(a.href, window.location.href);
+      if (url.pathname !== window.location.pathname) return;
+      if (!RESEARCH_TABS.some((x) => `#${x.hash}` === url.hash)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (window.location.hash !== url.hash) window.history.pushState(null, "", url.hash);
+      sync();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    document.addEventListener("click", onClick, true);
     window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
+    window.addEventListener("popstate", sync);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("hashchange", sync);
+      window.removeEventListener("popstate", sync);
+    };
   }, []);
 
   const rows: Row[] = useMemo(() => {

@@ -1013,3 +1013,41 @@ body { font-size: 17px; }
 .ct-day-letter { font-size: 14px; font-weight: 600; }
 .ct-day-short { display: none; }
 @media (max-width: 720px) { .ct-day-full { display: none; } .ct-day-short { display: inline; } }
+
+/* ================= phone and tablet: keep this block LAST so later desktop rules can't undo it ================= */
+@media (max-width: 980px) {
+  .ct-emp-top, .ct-emp-chart, .ct-emp-about, .ct-trust-inner, .ct-section-head, .ct-split { grid-template-columns: 1fr !important; }
+  .ct-emp-top .ct-today { order: -1; }
+  .ct-steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ct-thread-grid { grid-template-columns: 1fr; max-width: 560px; margin: 0 auto; }
+  .ct-view-links { grid-template-columns: 1fr; }
+  .ct-emp-about > * { height: auto; }
+}
+@media (max-width: 640px) {
+  .ct-steps-grid, .ct-readings-grid, .ct-week-foot, .ct-promises { grid-template-columns: 1fr !important; }
+  .ct-today { padding: 22px 20px; }
+  .ct-today h2 { font-size: 24px; }
+  .ct-band h1 { font-size: 40px; }
+  .ct-steps-panel { padding: 20px; }
+  .ct-kpis { grid-template-columns: 1fr !important; }
+  .ct-emp .ct-week-grid { gap: 6px; }
+  .ct-emp .ct-tile { height: 54px; }
+  .ct-tile .ct-tile-ic svg { width: 22px; height: 22px; }
+  .ct-week-key { font-size: 13px; }
+  .ct-float-checkin { bottom: 18px; }
+}
+/* old mobile rule drew a hard line under the hero text */
+.ct-hero .hero-copy { border-bottom: 0 !important; }
+/* phone: the three views as stacked image cards */
+.ct-views-stack { display: grid; gap: 14px; }
+.ct-view-card { position: relative; display: block; border-radius: 22px; overflow: hidden; aspect-ratio: 16 / 9; text-decoration: none;
+  box-shadow: 0 20px 40px -26px rgba(29, 33, 84, .6); }
+.ct-view-card img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; display: block; }
+.ct-view-card span { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 16px 14px; color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 18px;
+  background: linear-gradient(180deg, transparent, rgba(29, 33, 84, .85)); }
+@media (max-width: 760px) {
+  .ct-trust-inner { gap: 36px; }
+  .ct-folder-wrap { min-height: 0; }
+  .ct-folder-stage { padding-top: 150px; }
+}
+@media (max-width: 800px) { .ct-braid-card { margin: 8px 16px 40px !important; } }
