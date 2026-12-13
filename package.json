@@ -1,20 +1,29 @@
 {
-  "name": "my-project",
+  "name": "carethread",
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@12.3.4",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
+    "@hugeicons/core-free-icons": "^4.5.0",
+    "@hugeicons/react": "^1.1.11",
     "@vercel/analytics": "1.6.1",
+    "chart.js": "^4.6.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "gsap": "^3.15.1",
+    "lottie-react": "^3.1.2",
     "lucide-react": "^1.16.0",
+    "matter-js": "^0.20.0",
+    "motion": "^12.43.0",
     "next": "16.3.3",
+    "plotly.js-dist-min": "^4.3.1",
     "react": "^19",
     "react-dom": "^19",
     "shadcn": "^4.11.0",
@@ -23,11 +32,14 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
+    "@types/matter-js": "^0.20.2",
     "@types/node": "^24",
+    "@types/plotly.js-dist-min": "^2.3.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "postcss": "^8.5",
     "tailwindcss": "^4.3.3",
-    "typescript": "5.7.3"
+    "typescript": "5.7.3",
+    "vitest": "^5.1.2"
   }
 }

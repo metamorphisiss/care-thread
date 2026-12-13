@@ -1,5 +1,5 @@
 export const palette = {
-  clay: "#6366F1",
+  clay: "#4F5BD5",
   sand: "#A78BFA",
   teal: "#60A5FA",
   ink: "#111111",
