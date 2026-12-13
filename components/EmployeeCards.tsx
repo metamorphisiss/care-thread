@@ -36,8 +36,11 @@ export function ReceiptCard({ receipt, onDismiss }: { receipt: ReceiptRecord; on
 
 export function PrivacyCard() {
   return (
-    <section className="ct-note">
-      <h3>Privacy</h3>
+    <section className="ct-note ct-privacy-card">
+      <h3 className="ct-ic-title">
+        <Icon label="privacy" size={20} className="ct-ic-chip" />
+        Privacy
+      </h3>
       <p>HR sees team totals only. Your check-ins and any safety alerts are never shared with HR.</p>
     </section>
   )
@@ -179,20 +182,20 @@ export function MicroActionPicker({
     <section className="ct-steps-panel">
       <div className="ct-steps-head">
         <div>
+          <span className="eyebrow">Suggested next step</span>
           <h2 className="ct-ic-title">
             <Icon label="discovery" size={22} className="ct-ic-chip" tone="violet" />
             {chosen ? 'Your step for the next 7 days' : 'Pick one small step for the next 7 days'}
           </h2>
           <p className="ct-small">Suggestions to support your next check-ins. CareThread does not diagnose or treat.</p>
         </div>
-        {picked && (
-          <div className="ct-steps-date">
+        <div className="review-date ct-steps-date">
+          <span className="ct-ic-title">
             <Icon label="calendar" size={18} />
-            <span>
-              Check back on <strong>{fmtDate(picked.reassessOn)}</strong>
-            </span>
-          </div>
-        )}
+            Reassess on
+          </span>
+          <strong>{picked ? fmtDate(picked.reassessOn) : 'Pick a step to set it'}</strong>
+        </div>
       </div>
       <div className="ct-steps-grid" role="group" aria-label="Small steps">
         {MICRO_ACTIONS.map((a) => {

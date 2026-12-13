@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { addDays, dayRead, weekStart, type Baseline, type DailyEntry } from '../lib/engine'
-import { dayName } from '../lib/format'
+import { fullDayName } from '../lib/format'
 import { DayIcon } from './DayIcon'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Calendar03Icon, PlusSignIcon, SleepingIcon } from '@hugeicons/core-free-icons'
@@ -14,6 +14,7 @@ const KEY = [
 ] as const
 
 const LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+const NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
 function describe(e: DailyEntry, baseline: Baseline | null): string {
   const r = dayRead(e, baseline)
@@ -26,7 +27,7 @@ function describe(e: DailyEntry, baseline: Baseline | null): string {
         : r.outside[0] === 'sleepHours'
           ? 'sleep outside your usual'
           : 'strain outside your usual'
-  return `${dayName(e.date)}: sleep ${e.sleepHours} h, strain ${e.strain}, ${what}`
+  return `${fullDayName(e.date)}: sleep ${e.sleepHours} h, strain ${e.strain}, ${what}`
 }
 
 export function WeekStrip({ entries, baseline, today }: { entries: DailyEntry[]; baseline: Baseline | null; today: string }) {
@@ -50,7 +51,7 @@ export function WeekStrip({ entries, baseline, today }: { entries: DailyEntry[];
             tile = <DayIcon name={r.icon} label={text} />
           } else if (iso === today) {
             cls += ' ct-tile-today'
-            text = `${dayName(iso)}: today, not logged yet`
+            text = `${fullDayName(iso)}: today, not logged yet`
             tile = (
               <span className="ct-tile-plus" aria-hidden="true">
                 <HugeiconsIcon icon={PlusSignIcon} size={26} strokeWidth={2.4} />
@@ -58,7 +59,7 @@ export function WeekStrip({ entries, baseline, today }: { entries: DailyEntry[];
             )
           } else if (iso < today) {
             cls += ' ct-tile-miss'
-            text = `${dayName(iso)}: no log. That's fine, rest days happen.`
+            text = `${fullDayName(iso)}: no log. That's fine, rest days happen.`
             tile = (
               <span className="ct-tile-ic" aria-hidden="true">
                 <HugeiconsIcon icon={SleepingIcon} size={30} strokeWidth={1.8} />
@@ -66,7 +67,7 @@ export function WeekStrip({ entries, baseline, today }: { entries: DailyEntry[];
             )
           } else {
             cls += ' ct-tile-future'
-            text = `${dayName(iso)}: hasn't happened yet`
+            text = `${fullDayName(iso)}: hasn't happened yet`
             tile = (
               <span className="ct-tile-ic" aria-hidden="true">
                 <HugeiconsIcon icon={Calendar03Icon} size={24} strokeWidth={1.6} />
@@ -83,7 +84,10 @@ export function WeekStrip({ entries, baseline, today }: { entries: DailyEntry[];
               onFocus={() => setCaption(text)}
               onClick={() => setCaption(text)}
             >
-              <span className="ct-day-letter">{LETTERS[i]}</span>
+              <span className="ct-day-letter">
+                <span className="ct-day-full">{NAMES[i]}</span>
+                <span className="ct-day-short" aria-hidden="true">{LETTERS[i]}</span>
+              </span>
               <span className={cls}>{tile}</span>
             </button>
           )

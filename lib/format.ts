@@ -18,6 +18,14 @@ export function dayName(iso: string): string {
   return DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]
 }
 
+const FULL_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+
+/** Full weekday name, e.g. "Tuesday". */
+export function fullDayName(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number)
+  return FULL_DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]
+}
+
 export const DOMAIN_LABEL: Record<Domain, string> = { S: 'Sleep', P: 'Psychological load', H: 'Physiological' }
 
 export const STATE_LABEL: Record<State, string> = {

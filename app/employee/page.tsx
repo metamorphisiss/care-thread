@@ -56,6 +56,53 @@ function lastWith(entries: DailyEntry[], pick: (e: DailyEntry) => boolean) {
   return [...entries].reverse().find(pick)
 }
 
+/**
+ * Where a reading sits on a plain reference scale: the typical band in green, raised in violet, high in rose.
+ * Context only, never scored. With no value, the scale shows empty with a prompt.
+ */
+function ReadingScale({
+  value,
+  min,
+  max,
+  zones,
+  goodZone = 0,
+  unit,
+}: {
+  value?: number
+  min: number
+  max: number
+  zones: Array<[number, string]>
+  goodZone?: number
+  unit?: string
+}) {
+  const pct = (v: number) => ((Math.min(max, Math.max(min, v)) - min) / (max - min)) * 100
+  let from = min
+  const segs = zones.map(([to, label], i) => {
+    const seg = { left: pct(from), width: pct(to) - pct(from), label, tone: i === goodZone ? 'good' : i < goodZone ? 'low' : i === goodZone + 1 ? 'raised' : 'high' }
+    from = to
+    return seg
+  })
+  const at = value === undefined ? null : segs.find((z, i) => value < zones[i][0]) ?? segs[segs.length - 1]
+  return (
+    <div className="ct-rscale">
+      <div className="ct-rscale-bar">
+        {segs.map((z) => (
+          <span key={z.label} className={`is-${z.tone}`} style={{ left: `${z.left}%`, width: `${z.width}%` }} />
+        ))}
+        {value !== undefined && <i className={`ct-rscale-dot is-${at?.tone}`} style={{ left: `${pct(value)}%` }} />}
+      </div>
+      <div className="ct-rscale-labels">
+        {segs.map((z) => (
+          <span key={z.label} style={{ width: `${z.width}%` }} className={at?.label === z.label ? 'on' : ''}>
+            {z.label}
+          </span>
+        ))}
+      </div>
+      <p className="ct-rscale-note">{value === undefined ? `Add one in your check-in to see where it sits${unit ? ` (${unit})` : ''}.` : `In the ${at?.label} range. Context only.`}</p>
+    </div>
+  )
+}
+
 export default function EmployeeDashboard() {
   const [state, actions] = useAppState()
   const key = state.employee
@@ -184,7 +231,10 @@ export default function EmployeeDashboard() {
 
         <h2 className="ct-emp-h">About you</h2>
         <AnimatedContent className="ct-emp-about" distance={40} stagger={0.09} duration={0.8} tilt={5} blur={6}>
-          <UsualCard baseline={snap.baseline} state={snap.state} validWeeks={snap.calibration.validWeeks} now={{ sleep: current?.values.sleepHours, strain: current?.values.strain }} />
+          <div className="ct-emp-stack">
+            <UsualCard baseline={snap.baseline} state={snap.state} validWeeks={snap.calibration.validWeeks} now={{ sleep: current?.values.sleepHours, strain: current?.values.strain }} />
+            <PrivacyCard />
+          </div>
           <aside className="context-card ct-readings">
             <div className="ct-readings-head">
               <h3 className="ct-ic-title">
@@ -201,6 +251,7 @@ export default function EmployeeDashboard() {
               </span>
               <strong>{lastBp ? `${lastBp.sys} / ${lastBp.dia}` : '—'} <small>mmHg</small></strong>
               <small>{lastBp ? fmtDate(lastBp.date) : 'No reading yet'}</small>
+              <ReadingScale value={lastBp?.sys} min={90} max={180} zones={[[120, 'typical'], [140, 'raised'], [180, 'high']]} unit="systolic" />
             </div>
             <div className="reading">
               <span>
@@ -211,6 +262,7 @@ export default function EmployeeDashboard() {
                 {lastHr?.restingHr ?? '—'} <small>bpm</small>
               </strong>
               <small>{lastHr ? fmtDate(lastHr.date) : 'No reading yet'}</small>
+              <ReadingScale value={lastHr?.restingHr} min={40} max={110} zones={[[60, 'low'], [100, 'typical'], [110, 'high']]} goodZone={1} />
             </div>
             <div className="reading">
               <span>
@@ -221,6 +273,7 @@ export default function EmployeeDashboard() {
                 5.8 <small>%</small>
               </strong>
               <small>{fmtDate(addDays(today, -66))}</small>
+              <ReadingScale value={5.8} min={4} max={7.5} zones={[[5.7, 'typical'], [6.5, 'raised'], [7.5, 'high']]} />
             </div>
             <div className="reading">
               <span>
@@ -231,19 +284,11 @@ export default function EmployeeDashboard() {
               <small>
                 {bmiCategory}, {profile.heightCm} cm, {profile.weightKg} kg
               </small>
+              <ReadingScale value={bmi} min={15} max={35} zones={[[18.5, 'low'], [25, 'typical'], [30, 'raised'], [35, 'high']]} goodZone={1} />
             </div>
             </div>
           </aside>
         </AnimatedContent>
-
-        <section className="ct-privacy-strip">
-          <Icon label="privacy" size={22} className="ct-ic-chip" />
-          <p>
-            <strong>Private by design.</strong> HR sees team totals only. Your check-ins, readings and any safety alerts are
-            never shared with HR.
-          </p>
-        </section>
-
         <details className="ct-more">
           <summary>Lab reports and documents (coming in Phase 2)</summary>
           <div className="ct-upload" aria-disabled="true">
